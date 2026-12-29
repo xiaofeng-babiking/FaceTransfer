@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>FaceTransfer · 面部肌肉模拟器</title>
+  <link rel="icon" type="image/svg+xml" href="./mark.svg">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap head">
+    <div class="brand"><img src="mark.svg" width="35" height="35" alt="">FaceTransfer</div>
+    <h1>面部肌肉模拟器</h1>
+    <div class="right tools">
+      <button id="help" class="ghost" aria-label="使用指南"><i data-icon="help"></i><span>使用指南</span></button>
+      <div class="export">
+        <button id="export" class="primary" aria-expanded="false"><i data-icon="download"></i>导出<span>结果</span><i data-icon="down"></i></button>
+        <div id="menu" class="popup" hidden>
+          <button data-save="png"><i data-icon="photo"></i>对照图 <small>PNG</small></button>
+          <button data-save="svg"><i data-icon="layers"></i>肌肉位移图 <small>SVG</small></button>
+          <button data-save="json"><i data-icon="code"></i>位移数据 <small>JSON</small></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="bar">
+    <section class="presets" aria-label="表情预设">
+      <h2>表情预设</h2>
+      <div id="presets"></div>
+    </section>
+    <div class="right editTools">
+      <label class="toggle" title="打开后，调整一侧将同时调整另一侧的对应控制项"><input type="checkbox" id="sync" checked><b></b>左右联动</label>
+      <div class="divider"></div>
+      <button class="icon" id="undo" aria-label="撤销" title="撤销 ⌘Z" disabled><i data-icon="undo"></i></button>
+      <button class="icon" id="redo" aria-label="重做" title="重做 ⇧⌘Z" disabled><i data-icon="redo"></i></button>
+      <button class="ghost" id="reset" title="恢复放松表情"><i data-icon="reset"></i><span>重置</span></button>
+    </div>
+  </div>
+  <div class="workspace">
+    <section class="panel board" id="board" aria-label="面部实时对照">
+      <div class="stage">
+        <div class="view" id="anatomy">
+          <div class="view-title"><span class="dot red"></span><h2>肌肉位移图</h2></div>
+          <div class="art"><svg id="muscles" xmlns="http://www.w3.org/2000/svg" viewBox="-150 0 300 350" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="可拖动肌群与蓝色控制点，亦可使用肌肉调节滑杆"></svg></div>
+          <div class="view-foot"><i data-icon="move"></i>拖动肌肉 · Shift 细调</div>
+        </div>
+        <div class="view" id="expression">
+          <div class="view-title"><span class="dot blue"></span><h2>表情预览</h2><button class="icon right" id="expand" aria-label="展开画布" title="展开画布"><i data-icon="expand"></i></button></div>
+          <div class="art"><svg id="face" xmlns="http://www.w3.org/2000/svg" viewBox="-150 0 300 350" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="当前模拟表情"></svg></div>
+          <div class="view-foot"><span class="key" id="poseLabel">喜 · 微笑</span></div>
+        </div>
+        <div class="join"><i data-icon="arrow"></i></div>
+        <div class="bubble" id="tip" hidden></div>
+      </div>
+      <div class="display">
+        <label class="check"><input type="checkbox" id="points" checked>控制点</label>
+        <label class="check"><input type="checkbox" id="arrows" checked>位移箭头</label>
+        <label class="check" id="tiltOption" hidden><input type="checkbox" id="tilt" checked>跟随倾斜</label>
+        <div class="scale right">弱<span></span>强</div>
+      </div>
+      <div class="inspector">
+        <div class="detail">
+          <div class="muscleName"><strong id="name"></strong><span id="latin" lang="en"></span></div>
+          <p id="desc"></p>
+        </div>
+        <div class="metrics" title="选中控制点的模型坐标位移，向右为 X 正方向，向下为 Y 正方向">
+          <div><span>ΔX</span><b id="dx"></b></div>
+          <div><span>ΔY</span><b id="dy"></b></div>
+        </div>
+      </div>
+    </section>
+    <aside class="panel">
+      <section class="upload">
+        <div class="uploadHead">
+          <h2>参考照片</h2>
+          <span class="privacy" title="照片只在当前页面处理，不会上传"><i data-icon="lock"></i>仅本机分析</span>
+          <button id="remove" hidden>移除</button>
+        </div>
+        <button id="drop" class="drop">
+          <i data-icon="upload"></i>
+          <span><b>选择或拖入照片</b>自动反推表情 · 支持粘贴</span>
+        </button>
+        <div class="loaded" hidden>
+          <div class="photo"><canvas id="thumb"></canvas></div>
+          <div class="photoBtns">
+            <button id="pick">更换照片</button>
+            <button id="recover">恢复反推</button>
+            <label class="check"><input type="checkbox" id="mesh">关键点</label>
+          </div>
+        </div>
+        <div class="calibrate" hidden>
+          <button id="addNeutral" title="用同一个人的放松照，减少脸型和静息表情的影响">＋ 添加同人放松照校准（可选）</button>
+          <button id="clearNeutral" hidden>取消校准</button>
+          <input id="neutralFile" type="file" accept="image/*" hidden>
+        </div>
+        <input id="file" type="file" hidden accept="image/*">
+        <p id="notice" role="status"></p>
+      </section>
+      <section class="adjust">
+        <div class="adjustHead"><h2>肌肉调节</h2><button id="clearOne" class="mini" title="清零选中肌肉"><i data-icon="single"></i>单项归零</button></div>
+        <div class="sideChoice" hidden><button data-side="R">画面左侧</button><button data-side="L">画面右侧</button></div>
+        <div id="filters" role="group" aria-label="肌肉分区"></div>
+        <div id="sliders" class="sliders" aria-label="肌肉强度"></div>
+      </section>
+    </aside>
+  </div>
+  <div class="note"><i data-icon="info"></i>位移以标准模拟脸为基准，数值仅用于表情模拟，不代表真实肌肉位移或肌力。</div>
+</main>
+<dialog id="guide">
+  <div class="dialoghead"><h2>使用指南</h2><button class="icon" id="close" aria-label="关闭"><i data-icon="x"></i></button></div>
+  <h3>调整表情</h3>
+  <p>鼠标靠近任一张脸时，浮窗显示最近的肌肉名称。沿蓝色箭头拖动左图上的点或肌束。顺向增强，反向减弱。向下拖动下巴可张嘴。按住 Shift 拖动可细调。点击滑杆旁的数值直接输入，或用方向键以 0.1% 为步长调节。</p>
+  <h3>只调整一侧</h3>
+  <p>关闭「左右联动」后，可以分别调整画面左侧或右侧。重新打开时只联动接下来的操作。联动时两侧按相同增量变化，保留原有的不对称，直到其中一侧到达边界。下颌开合、鼻根和分唇等动作共用中央控制点。</p>
+  <h3>从照片反推</h3>
+  <p>完整、正立的 FaceTransfer 表情图会自动按眉眼、唇缘等轮廓拟合。选择这类图片时会清除真人放松照校准。模拟脸图上的关键点显示拟合后的轮廓位置。</p>
+  <p>在「参考照片」中选图，或直接拖入、粘贴一张人脸照片。系统会在本机反推表情。你可以直接调整肌肉或尝试上方的表情预设，点击「恢复反推」即可回到照片对应的表情。</p>
+  <p>正面、无遮挡、光线均匀的单人照片效果更好。多人照片会优先选择较大且靠近中心的脸。</p>
+  <p>可以再添加一张同一人物、相近角度的放松照，按两张照片的差异校准。更换目标照片后会沿用这份校准，换人时请取消校准。两张照片都仅在当前页面处理。</p>
+  <h3>读图和导出</h3>
+  <p>颜色由浅到深表示模拟强度，箭头表示牵引方向。ΔX、ΔY 是所选控制点相对放松状态的位移，基于 300 × 350 的坐标系，右和下为正。单张照片无法唯一还原皮下肌肉的真实活动。</p>
+  <p>可导出两图对照、肌肉图或 JSON 数据。JSON 中 L、R 按人物自身左右标记。导出不含参考照片。</p>
+</dialog>
+<div id="dragBanner" hidden>松开以反推照片表情</div>
+<div id="toast" hidden role="status"></div>
+</body>
+</html>
