@@ -99,3 +99,12 @@ export function visibleTeeth(image,landmarks){
   }
   return Math.min(1,Math.max(0,(count/total-.025)*2.6))
 }
+
+// The solver uses units of image width on both axes. Keep the original
+// normalized landmarks for the reference thumbnail.
+export async function detectForFit(image) {
+  const data = await detectFace(image)
+  const landmarks = data.landmarks.map(t=>({...t, y:t.y*image.height/image.width}))
+  const fitData = {...data, landmarks, teeth:visibleTeeth(image,data.landmarks)}
+  return {data, fitData}
+}

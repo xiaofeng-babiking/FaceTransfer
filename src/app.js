@@ -4,7 +4,7 @@ import {estimate,measure} from './inverse.js'
 import {fitAtlasBitmap} from './atlas.js'
 import {drawFace} from './drawing.js'
 import {mood,icon} from './icons.js'
-import {detectFace,visibleTeeth} from './detector.js'
+import {detectForFit} from './detector.js'
 import {save} from './save.js'
 
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
@@ -252,6 +252,16 @@ function fitPhoto(input,ref){
   report((input.data.count>1?'已选取画面中的主要人脸。':'')+info)
   choose(values,'照片反推')
 }
+// Only the local preview imports this function. No listener or network connection
+// is installed in the public page. Keep the usual undo, editing and export flow.
+export function showExpression(values,reference=null){
+  cancelPendingRead()
+  neutral=null
+  photo=reference?{...reference,values,angle:0}:null
+  displayPhoto()
+  choose(values,photo?'照片反推':'MCP 微调')
+  report(photo?'MCP 已反推表情，可继续微调。':'MCP 已更新表情，可继续微调。')
+}
 async function read(file,reference=false){
   if(!file)return
   const request=++ticket
@@ -283,10 +293,8 @@ async function read(file,reference=false){
         image.height=Math.round(img.naturalHeight*1600/size)
         context.drawImage(img,0,0,image.width,image.height)
       }
-      const data=await detectFace(image)
+      const {data,fitData}=await detectForFit(image)
       if(ticket!==request)return
-      const adjusted=data.landmarks.map(t=>({...t,y:t.y*image.height/image.width}))
-      const fitData={...data,landmarks:adjusted,teeth:visibleTeeth(image,data.landmarks)}
       if(reference)fitPhoto(photo,fitData)
       else fitPhoto({image,data,fitData},neutral)
     }

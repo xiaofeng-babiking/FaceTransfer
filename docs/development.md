@@ -24,6 +24,7 @@ python3 tools/server.py
 | --- | --- |
 | [index.html](../index.html) | 网页入口，GitHub Pages 从 `main` 的根目录发布 |
 | [src/](../src/) | 界面、肌肉控制、表情拟合、SVG 绘制及导出 |
+| [mcp/](mcp.md) | 本地 MCP 服务、向量微调、相似度比较与网页预览 |
 | [vendor/](../vendor/README.md) | MediaPipe 运行库、模型及第三方声明 |
 | [tools/](../tools/) | 本地服务和离线打包 |
 | [tools/benchmark/](../tools/benchmark/) | 20 组表情对照工具 |
@@ -31,7 +32,7 @@ python3 tools/server.py
 
 ## 测试
 
-以下开发工具使用 Node.js 和 npm。安装开发依赖后执行单元测试，覆盖联动、闭眼、闭唇、非对称表情、姿势归一化和静息校准等行为。
+以下开发工具使用 Node.js 和 npm。安装开发依赖后执行单元测试，覆盖联动、闭眼、闭唇、非对称表情、姿势归一化和静息校准和 MCP 工具调用。
 
 ```sh
 npm ci
