@@ -1,10 +1,14 @@
 # FaceTransfer
 
+**[打开 FaceTransfer 在线体验 →](https://xiaofeng-babiking.github.io/FaceTransfer/)**
+
+无需安装或登录。选一张正面人像，或点击「喜」「怒」「哀」「乐」试试。照片在当前浏览器内处理，不会上传到服务器。
+
 **在浏览器里把照片中的表情迁移到二维模拟脸。** 左侧显示肌肉和控制点，右侧实时预览表情。你也可以从放松、喜、怒、哀、乐五种预设出发，直接拖动肌肉或调整滑杆。
 
-![FaceTransfer 预览，左侧为肌肉位移，右侧为模拟表情和调节面板](docs/preview.png)
+[![FaceTransfer 预览，左侧为肌肉位移，右侧为模拟表情和调节面板](docs/preview.png)](https://xiaofeng-babiking.github.io/FaceTransfer/)
 
-## 快速开始
+## 在本地运行
 
 使用 Python 3 和支持 WebAssembly 的现代浏览器即可运行。仓库已包含模型和浏览器运行库。
 
