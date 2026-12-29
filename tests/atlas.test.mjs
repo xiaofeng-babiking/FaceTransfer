@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
-import {pose, set, vectors} from '../rig.js'
-import {projection} from '../geometry.js'
-import {drawFace} from '../drawing.js'
-import {fitAtlasBitmap} from '../atlas.js'
+import {pose, set, vectors} from '../src/rig.js'
+import {projection} from '../src/geometry.js'
+import {drawFace} from '../src/drawing.js'
+import {fitAtlasBitmap} from '../src/atlas.js'
 
 const require=createRequire(import.meta.url)
 let sharp

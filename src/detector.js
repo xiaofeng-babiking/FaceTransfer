@@ -2,8 +2,8 @@
 let detectorPromise;
 
 async function loadDetector() {
-  const { FaceLandmarker, FilesetResolver } = await import('./vendor/vision_bundle.mjs');
-  const assets = new URL('./vendor', import.meta.url).href;
+  const { FaceLandmarker, FilesetResolver } = await import('../vendor/vision_bundle.mjs');
+  const assets = new URL('../vendor', import.meta.url).href;
   const files = await FilesetResolver.forVisionTasks(assets);
   return FaceLandmarker.createFromOptions(files, {
     baseOptions: { modelAssetPath: assets + '/face_landmarker.task', delegate: 'CPU' },

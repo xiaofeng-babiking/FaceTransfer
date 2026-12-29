@@ -4,7 +4,7 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
 import sys
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 
 class Handler(SimpleHTTPRequestHandler):
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map,
@@ -14,10 +14,11 @@ class Handler(SimpleHTTPRequestHandler):
     def send_head(self):
         # Serve only application files, keeping Git metadata and local outputs private.
         resource = Path(self.translate_path(self.path)).resolve()
-        if resource != ROOT and not (
-            (resource.parent == ROOT and (resource.name in {'index.html', 'style.css', 'mark.svg'}
-                                        or resource.suffix == '.js'))
-            or (resource.parent == ROOT / 'vendor' and resource.is_file())
+        if resource not in (ROOT, ROOT / 'index.html') and not (
+            resource.is_file() and (
+                (resource.parent == ROOT / 'src' and resource.suffix in {'.js', '.css', '.svg'})
+                or resource.parent == ROOT / 'vendor'
+            )
         ):
             self.send_error(404)
             return None

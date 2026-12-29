@@ -7,7 +7,7 @@ import struct
 from tempfile import NamedTemporaryFile
 
 
-APP = Path(__file__).resolve().parents[1]
+APP = Path(__file__).resolve().parents[2]
 DEFAULT_OUTPUT = APP / "output"
 METRICS = ("error", "brows", "eyes", "mouth")
 VERSIONS = ("before", "after")
@@ -50,7 +50,7 @@ def write_page(folder):
     rows, images = read_batch(folder)
     document = folder / "FaceTransfer-20-compare.html"
     data = json.dumps(rows, ensure_ascii=False, allow_nan=False).replace("<", "\\u003c")
-    header = HEADER.replace("{{MARK}}", (APP / "mark.svg").read_text(encoding="utf-8"))
+    header = HEADER.replace("{{MARK}}", (APP / "src" / "mark.svg").read_text(encoding="utf-8"))
     header = header.replace("{{DATA}}", data)
     with NamedTemporaryFile(mode="w", dir=folder, suffix=".html", delete=False,
                             encoding="utf-8") as stream:

@@ -1,5 +1,8 @@
 /*
- * Run node tools/measure20.cjs before then node tools/measure20.cjs after.
+ * Start python3 tools/server.py in the project root, then run in another terminal
+ *   node tools/benchmark/generate20.mjs
+ *   node tools/benchmark/measure20.cjs before
+ *   node tools/benchmark/measure20.cjs after
  * Both runs use the same local server, UI, renderer and export pipeline.
  * Only the first run bypasses the synthetic drawing detector.
  */
@@ -9,7 +12,7 @@ const fs=require('node:fs')
 const path=require('node:path')
 const assert=require('node:assert/strict')
 
-const root=path.resolve(__dirname,'..')
+const root=path.resolve(__dirname,'../..')
 const source=path.join(root,'output/FaceTransfer-20')
 const output=path.join(root,'output/FaceTransfer-20-results')
 const phase=process.argv[2]
@@ -109,7 +112,7 @@ async function main(){
   fs.mkdirSync(dest,{recursive:true})
   const url=new URL(process.env.FACETRANSFER_URL||'http://127.0.0.1:5182/')
   assert.ok(['localhost','127.0.0.1','[::1]'].includes(url.hostname),'Use a local FaceTransfer development server')
-  const atlas=new URL('atlas.js',url)
+  const atlas=new URL('src/atlas.js',url)
   const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||undefined})
   try{
     const page=await browser.newPage({viewport:{width:1280,height:860},acceptDownloads:true})

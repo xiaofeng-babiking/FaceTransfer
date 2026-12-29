@@ -4,7 +4,7 @@ import csv
 import json
 from zipfile import ZipFile, ZIP_DEFLATED
 
-out = Path(__file__).resolve().parents[1] / 'output'
+out = Path(__file__).resolve().parents[2] / 'output'
 base = out / 'FaceTransfer-20-results'
 samples = json.loads((base / 'results.json').read_text(encoding='utf-8'))
 assert len(samples) == 20

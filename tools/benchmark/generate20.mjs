@@ -3,10 +3,10 @@ import {createRequire} from 'node:module'
 import {mkdir} from 'node:fs/promises'
 import {fileURLToPath} from 'node:url'
 import path from 'node:path'
-import {drawFace} from '../drawing.js'
-import {pose,keys,single} from '../rig.js'
+import {drawFace} from '../../src/drawing.js'
+import {pose,keys,single} from '../../src/rig.js'
 const sharp=createRequire(import.meta.url)('sharp')
-const output=fileURLToPath(new URL('../output/',import.meta.url))
+const output=fileURLToPath(new URL('../../output/',import.meta.url))
 const out=path.join(output,'FaceTransfer-20')
 const examples=[
  ['微笑',{zm:.68,oc:.42,zn:.23,ri:.08,fo:.15,fi:.07,me:.06}],

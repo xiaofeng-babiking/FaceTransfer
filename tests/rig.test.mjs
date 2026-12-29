@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {pose,keys,set,vectors,presets} from '../rig.js'
-import {orbit, mouth, projection} from '../geometry.js'
-import {drawFace} from '../drawing.js'
-import {measure,estimate} from '../inverse.js'
+import {pose,keys,set,vectors,presets} from '../src/rig.js'
+import {orbit, mouth, projection} from '../src/geometry.js'
+import {drawFace} from '../src/drawing.js'
+import {measure,estimate} from '../src/inverse.js'
 
 function close(a,b,tolerance=1e-7){
   assert.ok(Math.abs(a-b)<tolerance,`${a} differs from ${b}`)

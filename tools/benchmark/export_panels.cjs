@@ -1,7 +1,7 @@
 // Render the three-column report to standalone image panels and a compact preview.
 const fs=require('node:fs'),path=require('node:path')
 const {chromium}=require('playwright')
-const root=path.resolve(__dirname,'../output')
+const root=path.resolve(__dirname,'../../output')
 const dest=path.join(root,'FaceTransfer-20-results')
 const rows=JSON.parse(fs.readFileSync(path.join(dest,'results.json'),'utf8'))
 const folder=path.join(dest,'panels')

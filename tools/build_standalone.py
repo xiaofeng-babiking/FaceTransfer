@@ -3,7 +3,8 @@ import base64
 from pathlib import Path
 import re
 
-base = Path(__file__).resolve().parent
+base = Path(__file__).resolve().parents[1]
+src = base / 'src'
 target = base / 'dist' / 'FaceTransfer.html'
 target.parent.mkdir(exist_ok=True)
 
@@ -13,17 +14,16 @@ def packed(path):
 
 
 def inline_module(name):
-    source = (base / name).read_text(encoding='utf-8')
+    source = (src / name).read_text(encoding='utf-8')
     source = re.sub(r"^import .*? from '[.]/.*?'\n", "", source, flags=re.M)
     return re.sub(r'^export ', '', source, flags=re.M)
 
 
 page = (base / 'index.html').read_text(encoding='utf-8')
-page = page.replace('href="./mark.svg"', 'href="mark.svg"')
-page = page.replace('"mark.svg"', '"data:image/svg+xml;base64,' + packed('mark.svg') + '"')
-page = page.replace('<link rel="stylesheet" href="./style.css">',
-                    '<style>' + (base / 'style.css').read_text(encoding='utf-8') + '</style>')
-page = page.replace('<script type="module" src="./app.js"></script>', '')
+page = page.replace('"./src/mark.svg"', '"data:image/svg+xml;base64,' + packed('src/mark.svg') + '"')
+page = page.replace('<link rel="stylesheet" href="./src/style.css">',
+                    '<style>' + (src / 'style.css').read_text(encoding='utf-8') + '</style>')
+page = page.replace('<script type="module" src="./src/app.js"></script>', '')
 scripts = []
 for name in ('rig.js', 'geometry.js', 'inverse.js', 'atlas-eyes.js', 'atlas.js', 'hit.js', 'drawing.js', 'icons.js', 'save.js', 'detector.js', 'app.js'):
     source = inline_module(name)
